@@ -1,0 +1,76 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+title Quiz Application Architecture
+
+package "Executive" {
+  class Program {
+    + {static} Main(args: string[])
+  }
+}
+
+package "AppState" {
+  class AppStateSingleton <<singleton>> {
+    - {static} s_instance: AppStateSingleton
+    + Rng: Random
+    - AppStateSingleton()
+    + {static} GetInstance(): AppStateSingleton
+    + CanAskHardQuestions(): bool
+    + SubmitQuestion(isCorrect: bool): void
+  }
+}
+
+package "QuestionGenerator" {
+  class QGenerator {
+    + GetNewQuestion(): Question
+  }
+
+  class Question {
+    + Operand1: int
+    + Operand2: int
+    + Op: Operator
+    + Answer: int
+    + Options: double[]
+  }
+
+  enum Operator {
+    ADD, SUB, MUL, DIV
+  }
+
+  class RandomHelper {
+    + {static} Shuffle<T>(array: T[]): void
+  }
+}
+
+' --- Relationships ---
+
+Program ..> QGenerator : Uses
+Program ..> AppStateSingleton : Uses
+Program ..> Question : Uses
+
+QGenerator "1" o-- "1" AppStateSingleton : Aggregates
+QGenerator ..> Question : Creates
+
+Question o-- Operator
+Question ..> RandomHelper : Uses
+RandomHelper ..> AppStateSingleton : Uses
+
+
+' --- Notes ---
+
+note right of AppStateSingleton
+  The AppStateSingleton class uses the
+  **Singleton Pattern** to provide a single,
+  global point of access to application
+  state, such as score and the RNG instance.
+end note
+
+note bottom of QGenerator
+  QGenerator creates new questions, adapting their
+  difficulty based on the state retrieved from
+  the AppStateSingleton instance.
+end note
+
+@enduml
