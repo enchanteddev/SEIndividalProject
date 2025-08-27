@@ -13,8 +13,8 @@ public static class RandomHelper
         Random rng = AppStateSingleton.GetInstance().Rng;
         for (int i = array.Length - 1; i > 0; i--)
         {
-            int j = rng.Next(i + 1);          // 0 ≤ j ≤ i
-            (array[i], array[j]) = (array[j], array[i]); // C# tuple swap
+            int j = rng.Next(i + 1);
+            (array[i], array[j]) = (array[j], array[i]);
         }
     }
 }
